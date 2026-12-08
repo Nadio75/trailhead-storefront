@@ -9,7 +9,8 @@
     "dev": "vite dev",
     "dev:https": "hydrogen skills check --mode=warn && vite dev",
     "preview": "react-router build && vite preview",
-    "typecheck": "react-router typegen && tsc && hydrogen gql check --fail-on-warn"
+    "typecheck": "react-router typegen && tsc && hydrogen gql check --fail-on-warn",
+    "test": "vitest run"
   },
   "dependencies": {
     "@remix-run/cookie": "^0.6.0",
@@ -33,10 +34,15 @@
     "graphql": "^16.13.2",
     "tailwindcss": "^4.2.2",
     "typescript": "^5.9.3",
-    "vite": "^8.0.3"
+    "vite": "^8.0.3",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": "^22.12 || ^24"
   },
-  "packageManager": "npm@11.17.0"
+  "packageManager": "npm@11.17.0",
+  "allowScripts": {
+    "esbuild@0.28.1": true,
+    "workerd@1.20260730.1": true
+  }
 }

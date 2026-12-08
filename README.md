@@ -5,19 +5,19 @@
 A React Router 7 (framework mode, SSR) storefront built on
 [`@shopify/hydrogen`](https://www.npmjs.com/package/@shopify/hydrogen) and the
 Oxygen runtime through Vite and Mini Oxygen. It's a starting point you can clone
-and build your store on top of — five pages on a shared layout, with a real cart,
+and build your store on top of â€” five pages on a shared layout, with a real cart,
 analytics, and a consent banner wired up.
 
 ## Pages
 
-- `/` — home (editorial hero, new arrivals, shop by category)
-- `/products/:handle` — product detail (gallery, variants, add to cart, Shop Pay)
-- `/collections` — all collections
-- `/collections/:handle` — collection with filters, sort, and pagination
-- `/search` — product search with the same filtering (also the no-JS fallback for the
+- `/` â€” home (editorial hero, new arrivals, shop by category)
+- `/products/:handle` â€” product detail (gallery, variants, add to cart, Shop Pay)
+- `/collections` â€” all collections
+- `/collections/:handle` â€” collection with filters, sort, and pagination
+- `/search` â€” product search with the same filtering (also the no-JS fallback for the
   predictive search drawer)
-- `/cart` — cart with Shop Pay (also the no-JS fallback for the cart drawer)
-- `/account` — Customer Account sign-in, log out, and order history
+- `/cart` â€” cart with Shop Pay (also the no-JS fallback for the cart drawer)
+- `/account` â€” Customer Account sign-in, log out, and order history
 
 ## What it demonstrates
 
@@ -44,7 +44,7 @@ Requires Node.js 22 (22.12 or later) or Node.js 24.
 npm install
 ```
 
-**Zero-config demo** — runs against `mock.shop` (a public mock Storefront API, no
+**Zero-config demo** â€” runs against `mock.shop` (a public mock Storefront API, no
 account or token needed):
 
 ```bash
@@ -59,7 +59,7 @@ npm run dev
 sells. To build against one of them, set `PUBLIC_STORE_DOMAIN` to its host (for
 example `pets.mock.shop`) and leave the token empty.
 
-**Against a real store** — link a Hydrogen storefront and pull its environment
+**Against a real store** â€” link a Hydrogen storefront and pull its environment
 variables into `.env`, then run normally:
 
 ```bash
@@ -90,7 +90,7 @@ Mode is **auto-detected**: when a `PRIVATE_STOREFRONT_API_TOKEN` is present the
 app talks to the real store (`PUBLIC_STORE_DOMAIN`, falling back to the default in
 `app/lib/shop.ts`); with none it falls back to the `mock.shop` demo, so a fresh
 deploy always renders. **On Oxygen, a linked storefront injects these env vars
-automatically** — the deployed site connects to your store with no extra config
+automatically** â€” the deployed site connects to your store with no extra config
 (and shows the `mock.shop` demo until it's linked). `MOCK_SHOP=1` forces mock, and so
 does a `mock.shop` host in `PUBLIC_STORE_DOMAIN`.
 (`mock.shop` and the Hydrogen Preview store are different data sources.)
@@ -117,6 +117,57 @@ const ANNOUNCEMENTS: Announcement[] = [
 You can connect metafields or a CMS later with your own data loading and rendering.
 No specific metafield format is required.
 
+## Trailhead Gear implementation
+
+This storefront is connected to the Trailhead Gear Shopify store and uses
+Shopify Storefront API data rather than a static product catalogue.
+
+### Product specifications
+
+Product pages retrieve these product metafields:
+
+| Specification | Metafield |
+| --- | --- |
+| Weight | `custom.weight` |
+| Waterproof rating | `custom.waterproof_rating` |
+| Materials | `custom.materials` |
+
+The specifications formatter is located in
+`app/lib/specifications/format-specifications.ts`.
+
+It parses Shopify JSON metafield values, displays readable measurements,
+and omits missing or invalid specifications.
+
+### Collection filtering
+
+Collection pages use Shopify Storefront API filter data.
+
+Enabled filters include:
+- Availability
+- Price
+- Waterproof rating
+- Product type
+
+Filter values and counts are retrieved dynamically from Shopify.
+Selections are represented in the URL and can be combined.
+
+### Storefront presentation
+
+- Prices use South African Rand formatting (`en-ZA`).
+- Product SEO titles and descriptions use Shopify SEO fields with fallbacks.
+- Product specifications are displayed only when values are available.
+
+### Validation and security
+
+- Specifications unit tests: 14 tests passing.
+- Production build: successful.
+- TypeScript compilation: successful.
+- Deliberate invalid product field: detected by generated TypeScript types.
+- Deliberately broken weight formatter: detected by unit tests and restored.
+- Disabled Weight Storefront API access: Weight disappeared while other
+  specifications remained available; access was restored.
+- Private Storefront API token: not found in `dist/client`.
+
 ## Scripts
 
 | Script | Does |
@@ -133,9 +184,9 @@ No specific metafield format is required.
 - Swap the store in `app/lib/shop.ts` + `.env`.
 - Routes live in `app/routes/`; shared UI in `app/components/`; data/query helpers
   in `app/lib/`.
-- The design is yours to change — `app/tokens.css` holds the design tokens; the
+- The design is yours to change â€” `app/tokens.css` holds the design tokens; the
   components use them via semantic classes.
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+MIT â€” see [LICENSE](./LICENSE).
