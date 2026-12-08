@@ -13,6 +13,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { ProductCard, PRODUCT_CARD_FRAGMENT } from "~/components/ProductCard";
 import { openCartDrawer } from "~/lib/cart-drawer";
 import { formatPrice, salePercent } from "~/lib/money";
+import { formatSpecifications } from "~/lib/specifications/format-specifications";
 import { ProductProvider, useProductForm } from "~/lib/product";
 import { storefrontClientContext } from "~/lib/storefront";
 import { formatPageTitle, getShopNameFromRootMatch } from "~/lib/storefront-shop";
@@ -59,9 +60,25 @@ const PRODUCT_QUERY = gql(
         id
         handle
         title
+        seo {
+          title
+          description
+        }
         vendor
         description
         descriptionHtml
+        weight: metafield(namespace: "custom", key: "weight") {
+          value
+          type
+        }
+        waterproofRating: metafield(namespace: "custom", key: "waterproof_rating") {
+          value
+          type
+        }
+        materials: metafield(namespace: "custom", key: "materials") {
+          value
+          type
+        }
         requiresSellingPlan
         encodedVariantExistence
         encodedVariantAvailability
@@ -133,13 +150,19 @@ const PRODUCT_QUERY = gql(
   [PRODUCT_VARIANT_FRAGMENT, PRODUCT_CARD_FRAGMENT],
 );
 
-export function meta({ matches }: Route.MetaArgs) {
+export function meta({ data, matches }: Route.MetaArgs) {
   const shopName = getShopNameFromRootMatch(matches[0]);
+  const product = data?.product;
+  const seoTitle = product?.seo?.title?.trim() || product?.title || "Product";
+  const seoDescription =
+    product?.seo?.description?.trim() ||
+    product?.description ||
+    `Shop ${seoTitle} at ${shopName}.`;
   return [
-    { title: formatPageTitle("Product", shopName) },
+    { title: formatPageTitle(seoTitle, shopName) },
     {
       name: "description",
-      content: `Shop the ${shopName} product detail page.`,
+      content: seoDescription,
     },
   ];
 }
@@ -685,6 +708,12 @@ function ProductInfo({
 }) {
   const [quantity, setQuantity] = useState(1);
 
+  const specifications = formatSpecifications({
+    weight: product.weight?.value,
+    waterproofRating: product.waterproofRating?.value,
+    materials: product.materials?.value,
+  });
+
   return (
     <div className="flex flex-col gap-6 md:sticky md:top-8 md:self-start">
       <div className="pt-4 md:pt-8">
@@ -704,6 +733,34 @@ function ProductInfo({
         <div className="type-body-sm text-on-surface-secondary leading-relaxed">
           {product.description}
         </div>
+      ) : null}
+
+      {specifications.length > 0 ? (
+        <section aria-labelledby="product-specifications-heading">
+          <h2
+            id="product-specifications-heading"
+            className="type-heading-lg text-on-surface mb-4"
+          >
+            Product specifications
+          </h2>
+          <dl className="grid grid-cols-1 gap-3 border-border border-t border-b py-4">
+            {specifications.map((specification) => (
+              <div
+                key={specification.key}
+                className="flex justify-between gap-4 text-sm"
+              >
+                <dt className="text-on-surface-secondary font-medium">
+                  {specification.label}
+                </dt>
+                <dd className="text-on-surface text-right">
+                  {Array.isArray(specification.value)
+                    ? specification.value.join(", ")
+                    : specification.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       ) : null}
 
       <div data-product-form>
