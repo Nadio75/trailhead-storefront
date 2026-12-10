@@ -1,4 +1,4 @@
-﻿# Hydrogen React Router template
+# Hydrogen React Router template
 
 [![Deploy to Oxygen](../../.github/images/deploy-to-oxygen.svg)](https://admin.shopify.com/hydrogen/new?template=react-router)
 
@@ -253,5 +253,32 @@ MIT â€” see [LICENSE](./LICENSE).
 | Restocked product | Quantity rises to 5 or more, then drops below 5 | Not applicable | A new internal email |
 
 The warehouse email recipient will be configured directly in Shopify Flow before enabling the low-stock workflow.
+## Assignment 14.4 – Ready to Launch
 
+### Launch configuration
+- Shopify analytics consent country configured as `ZA` in `app/lib/shop.ts`.
+- Shopify's default locale remains `US`.
+- Oxygen's "Comment on pull requests with deployment preview links" setting is enabled.
 
+### Performance work
+- Added image width and height attributes to ProductCard images using dimensions returned by the Storefront API.
+- Production build completed successfully.
+
+Lighthouse mobile performance medians (three runs per page):
+
+| Page | Before | After |
+| --- | ---: | ---: |
+| Home | 93 | 91 |
+| Collection | 94 | 94 |
+| Product | 92 | 92 |
+
+The results remained broadly stable, with no measured performance improvement.
+
+### Security checks
+- Searched `dist/client` for `PRIVATE_STOREFRONT`; no matches were returned.
+- Targeted Git history screening found one pattern match in `.env.example`.
+- Confirmed configured values in `.env.example` were blank or placeholders.
+- These checks are targeted screening, not a guarantee that every possible secret has been excluded.
+
+### Production follow-up
+Before a real launch, run a comprehensive security review across all repositories and their histories, investigate further Lighthouse opportunities, and verify checkout, customer account, and analytics consent behaviour in production.
