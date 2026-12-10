@@ -190,3 +190,32 @@ Selections are represented in the URL and can be combined.
 ## License
 
 MIT â€” see [LICENSE](./LICENSE).
+## Assignment 14.4 – Ready to Launch
+
+### Launch configuration
+- Shopify analytics consent country configured as `ZA` in `app/lib/shop.ts`.
+- Shopify's default locale remains `US`.
+- Oxygen's "Comment on pull requests with deployment preview links" setting is enabled. The pull request preview link will be added after the PR is created.
+
+### Performance work
+- Added image width and height attributes to ProductCard images using dimensions returned by the Storefront API. This helps the browser reserve image space while loading.
+- Production build completed successfully.
+
+Lighthouse mobile performance medians (three runs per page):
+
+| Page | Before | After |
+| --- | ---: | ---: |
+| Home | 93 | 91 |
+| Collection | 94 | 94 |
+| Product | 92 | 92 |
+
+The results remained broadly stable, with no measured performance improvement. Further optimisation should be guided by another Lighthouse investigation rather than assuming this change improved the scores.
+
+### Security checks
+- Searched `dist/client` for `PRIVATE_STOREFRONT`; no matches were returned.
+- Checked the three project repositories for selected secret patterns in Git history. The only match was the `.env.example` template.
+- Confirmed configured values in `.env.example` were blank or placeholders.
+- These checks are targeted screening, not a guarantee that every possible secret has been excluded.
+
+### Production follow-up
+Before a real launch, run a final security review across all repositories and their full histories, investigate the remaining Lighthouse opportunities, and verify the live storefront's checkout, customer account, and analytics consent behaviour. Complete the production deployment checks and confirm that the deployed experience works on mobile and desktop.

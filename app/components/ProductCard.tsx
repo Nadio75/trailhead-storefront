@@ -17,6 +17,8 @@ export const PRODUCT_CARD_FRAGMENT = gql(`
       nodes {
         url
         altText
+        width
+        height
       }
     }
     availableForSale
@@ -70,6 +72,8 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             <img
               src={primaryImage.url}
               alt={primaryImage.altText ?? product.title}
+              width={primaryImage.width ?? undefined}
+              height={primaryImage.height ?? undefined}
               className="h-full w-full object-cover"
               loading={priority ? "eager" : "lazy"}
               fetchPriority={priority ? "high" : "auto"}
