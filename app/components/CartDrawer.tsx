@@ -1,4 +1,4 @@
-import { ShopPayButton } from "@shopify/hydrogen/react";
+﻿import { ShopPayButton } from "@shopify/hydrogen/react";
 import { useEffect, useMemo, useState, type SubmitEvent } from "react";
 import { Link } from "react-router";
 
@@ -7,6 +7,7 @@ import { closeCartDrawer, configureOpenCartAction, CART_DRAWER_ID } from "~/lib/
 import { formatPrice } from "~/lib/money";
 
 import { publishCartViewed } from "./AnalyticsTrackers";
+import { DiscountCodeForm } from "./DiscountCodeForm";
 
 function CartErrorBanner() {
   const errors = useCart((state) => state.errors);
@@ -208,7 +209,7 @@ function CartLines() {
   const lines = useCart((state) => state.data.lines.nodes);
 
   if (loading) {
-    return <p className="text-on-surface-secondary type-body-sm">Loading cart…</p>;
+    return <p className="text-on-surface-secondary type-body-sm">Loading cartâ€¦</p>;
   }
 
   if (lines.length === 0) {
@@ -334,9 +335,11 @@ export function CartDrawer() {
           <div className="flex-1 overflow-y-auto p-4">
             <CartLines />
           </div>
+          <DiscountCodeForm />
           <CartFooter />
         </div>
       </dialog>
     </>
   );
 }
+

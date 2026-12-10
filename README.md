@@ -1,4 +1,4 @@
-# Hydrogen React Router template
+﻿# Hydrogen React Router template
 
 [![Deploy to Oxygen](../../.github/images/deploy-to-oxygen.svg)](https://admin.shopify.com/hydrogen/new?template=react-router)
 
@@ -190,3 +190,68 @@ Selections are represented in the URL and can be combined.
 ## License
 
 MIT â€” see [LICENSE](./LICENSE).
+
+## Assignment 14.3 - The Trail Club
+
+### Club decisions
+
+#### 1. Order journey and Shopify responsibilities
+- The Hydrogen storefront manages the cart interface and displays discount-code feedback.
+- The Shopify Storefront API manages cart creation, updates, quantities and discount codes through `/api/cart`.
+- The Customer Account API manages customer sign-in and retrieves the signed-in customer's orders.
+- Shopify Checkout handles payment, shipping, taxes and final discount validation.
+- Shopify Flow reacts to completed orders and inventory changes.
+- Customer Accounts display customer order history. Per-order savings and discount explanations remain unfinished.
+- Custom application code does not manually assign club membership.
+
+#### 2. Discount-code status
+- A newly submitted code is shown as checking while Shopify processes the request.
+- The cart only reports a code as applied when Shopify returns `applicable: true`.
+- Codes that Shopify rejects are shown as not applicable.
+- Pending status takes priority over the previous applicability value.
+- A pure, independently tested function determines the displayed status.
+- Applying or removing one code must preserve the other existing codes.
+
+#### 3. CLUB10 eligibility
+- CLUB10 provides 10% off and is restricted through Shopify discount eligibility.
+- A Shopify customer segment identifies customers with the `club-member` tag.
+- Customers qualify for the tag after their total spend reaches R5 000.
+- Guests may not have an identifiable customer at cart stage. Their code status must therefore say that membership eligibility is confirmed at checkout where necessary.
+- Signed-in non-members and signed-in members must be tested separately.
+- Shopify Checkout is the final authority on discount eligibility.
+
+#### 4. Workflow decisions
+- Workflow 1 currently uses the Order paid trigger. The assignment requested Order created, so this remains a documented deviation. It checks that a customer exists and their total spend is at least R5 000 before adding `club-member`.
+- Workflow 2 uses Product variant inventory quantity changed. It checks that the new quantity is below 5 and the previous quantity was at least 5 before sending an internal email.
+- Guest orders, customers below the threshold and customers already tagged must not cause incorrect changes.
+- Repeated sales while stock remains below 5 must not generate repeated emails.
+- Restocking and dropping below 5 again must generate a new warning.
+
+#### 5. Choosing the right Shopify tool
+- Shopify Flow handles merchant-managed automation such as customer tagging and low-stock notifications.
+- Shopify Functions handle checkout pricing and discount logic.
+- Webhooks are appropriate when custom server-side code or an external service must react to Shopify events.
+- Hydrogen handles the storefront presentation and customer interaction.
+- Flow is preferred for these workflows because store staff can change the conditions and actions without a code deployment.
+
+#### 6. HTTPS and customer sign-in
+- Customer Account API authentication requires HTTPS on a hostname other than localhost.
+- Local development will use `npm run dev:https`.
+- The first run may require installation of a local certificate authority.
+- The Oxygen deployment provides HTTPS for the deployed storefront.
+- If the local certificate cannot be installed because of device restrictions, use an authorised development machine or the deployed HTTPS environment for authentication testing.
+
+#### 7. Test customers and orders
+| Test buyer | Customer state | Expected CLUB10 behaviour | Expected Flow behaviour |
+|---|---|---|---|
+| Guest buyer | Not signed in | Eligibility confirmed at checkout | No customer tag |
+| Non-member | Signed in, total spend below R5 000 | Code rejected when Shopify confirms ineligibility | No club tag |
+| Club member | Signed in with `club-member` tag | 10% discount applies | Existing tag remains unchanged |
+| Qualifying buyer | First order takes total spend to R5 000 or more | Membership begins after Flow adds the tag | `club-member` is added |
+| Low-stock product | Quantity drops from 5 or more to below 5 | Not applicable | One internal email |
+| Continuing low stock | Quantity remains below 5 after another sale | Not applicable | No second email |
+| Restocked product | Quantity rises to 5 or more, then drops below 5 | Not applicable | A new internal email |
+
+The warehouse email recipient will be configured directly in Shopify Flow before enabling the low-stock workflow.
+
+

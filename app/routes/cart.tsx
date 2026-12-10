@@ -1,8 +1,9 @@
-import { ShopPayButton } from "@shopify/hydrogen/react";
+﻿import { ShopPayButton } from "@shopify/hydrogen/react";
 import { useEffect } from "react";
 
 import { publishCartViewed } from "~/components/AnalyticsTrackers";
 import { CartLineItem } from "~/components/CartDrawer";
+import { DiscountCodeForm } from "~/components/DiscountCodeForm";
 import { useCart } from "~/lib/cart";
 import { formatPrice } from "~/lib/money";
 import { formatPageTitle, getShopNameFromRootMatch } from "~/lib/storefront-shop";
@@ -31,7 +32,7 @@ export default function CartRoute() {
       <h1 id="cart-page-title" tabIndex={-1} className="type-display text-on-surface mb-8">
         Cart
       </h1>
-      {loading ? <p className="text-on-surface-secondary">Loading cart…</p> : null}
+      {loading ? <p className="text-on-surface-secondary">Loading cartâ€¦</p> : null}
       {!loading && lines.length === 0 ? (
         <div>
           <p className="text-on-surface font-medium">Your cart is empty.</p>
@@ -48,6 +49,7 @@ export default function CartRoute() {
             ))}
           </ul>
           <aside className="border-border h-fit rounded border p-4" aria-label="Cart summary">
+            <DiscountCodeForm />
             <div className="flex items-center justify-between">
               <span className="text-on-surface text-sm font-medium">Estimated total</span>
               <span className="text-on-surface text-base font-medium">
@@ -74,3 +76,4 @@ export default function CartRoute() {
     </main>
   );
 }
+

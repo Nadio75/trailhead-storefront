@@ -34,6 +34,25 @@ const ACCOUNT_QUERY = gql(`
             amount
             currencyCode
           }
+          lineItems(first: 50) {
+            nodes {
+              totalDiscount {
+                amount
+                currencyCode
+              }
+            }
+          }
+          discountApplications(first: 10) {
+            nodes {
+              __typename
+              ... on DiscountCodeApplication {
+                code
+              }
+              ... on AutomaticDiscountApplication {
+                title
+              }
+            }
+          }
         }
         pageInfo {
           hasNextPage
